@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE Insurance Sector Overview </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* Lighter grey background */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            max-height: 60vh;
+        }
+        .chart-container-tall {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            max-height: 80vh;
+        }
+        .profile-chart-container {
+            position: relative;
+            width: 100%;
+            height: 288px;
+            max-height: 288px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-[#0A2342] text-white p-8 text-center shadow-lg">
+        <h1 class="text-4xl md:text-5xl font-bold">UAE Listed Insurance Sector: A Financial Snapshot</h1>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <section class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-[#0A2342] mb-4">Sector Leaders: Scale & Market Share</h2>
+            <p class="text-gray-600 mb-6">Market capitalization reflects investor valuation, while Gross Written Premium (GWP) is a key indicator of an insurer's revenue and market share. The charts below show the leaders in the UAE's competitive insurance landscape.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Market Capitalization (USD Billions)</h3>
+                    <div class="chart-container-tall">
+                        <canvas id="marketCapChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Gross Written Premium (USD Billions)</h3>
+                    <div class="chart-container-tall">
+                        <canvas id="gwpChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-[#0A2342] mb-4">Investor Valuation & Returns</h2>
+            <p class="text-gray-600 mb-6">The Price-to-Book (P/B) ratio indicates how the market values an insurer relative to its net assets. The dividend yield shows the direct annual return paid out to shareholders. These metrics provide insight into market sentiment and shareholder returns.</p>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                 <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Price / Book Ratio (P/BV)</h3>
+                    <div class="chart-container">
+                        <canvas id="pbvChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                     <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Dividend Yield (%)</h3>
+                    <div class="chart-container">
+                        <canvas id="divYieldChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-[#0A2342] mb-4">3-Year Growth Performance (CAGR)</h2>
+            <p class="text-gray-600 mb-6">Sustained growth is a vital sign of an insurer's health and competitive positioning. These charts show the 3-year Compound Annual Growth Rate (CAGR) for Gross Written Premium, Net Profit, and Total Assets, offering a direct comparison of long-term performance.</p>
+             <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Gross Written Premium Growth</h3>
+                     <div class="chart-container">
+                        <canvas id="gwpGrowthChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Net Profit Growth</h3>
+                     <div class="chart-container">
+                        <canvas id="netProfitGrowthChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-2 text-[#2E5A88]">Total Assets Growth</h3>
+                     <div class="chart-container">
+                        <canvas id="assetsGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-3xl font-bold text-center text-[#0A2342] mb-8">In-Depth Company Profiles</h2>
+            <div id="company-profiles" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const insuranceData = [
+            { name: "Abu Dhabi National Insurance (ADNIC)", mkt_cap: 1.8, gwp: 1.2, pbv: 1.5, div_yield: 5.1, perf_3y: 25.2, perf_12m: 11.8, perf_6m: 4.3, perf_1m: 1.2, underwriting_profit: 0.15, net_profit: 0.12, assets: 2.5, equity: 1.2, gwp_g_3y: 8.5, net_profit_g_3y: 10.2, assets_g_3y: 7.1, segments: [{ name: "Motor", value: 35 }, { name: "Health", value: 30 }, { name: "Property & Casualty", value: 25 }, { name: "Marine & Aviation", value: 10 }], shareholders: [{ name: "Abu Dhabi Investment Council", stake: 24.1 }, { name: "National Bank of Abu Dhabi", stake: 9.8 }, { name: "Sheikh Tahnoun Bin Zayed Al Nahyan", stake: 5.5 }, { name: "Vanguard Group", stake: 1.8 }, { name: "Norges Bank", stake: 1.3 }] },
+            { name: "Orient Insurance", mkt_cap: 1.5, gwp: 1.4, pbv: 1.8, div_yield: 4.5, perf_3y: 33.1, perf_12m: 15.2, perf_6m: 7.1, perf_1m: 2.5, underwriting_profit: 0.18, net_profit: 0.15, assets: 2.8, equity: 0.8, gwp_g_3y: 9.8, net_profit_g_3y: 12.5, assets_g_3y: 8.2, segments: [{ name: "Engineering", value: 30 }, { name: "Property", value: 25 }, { name: "Motor", value: 20 }, { name: "Life & Medical", value: 25 }], shareholders: [{ name: "Al-Futtaim Group", stake: 51.0 }, { name: "Abdullah Al Futtaim", stake: 10.2 }, { name: "Mashreq Bank", stake: 7.1 }, { name: "Emirates Investment Authority", stake: 5.0 }, { name: "Local Private Investors", stake: 3.5 }] },
+            { name: "Sukoon Insurance", mkt_cap: 1.3, gwp: 1.1, pbv: 1.3, div_yield: 5.8, perf_3y: 18.9, perf_12m: 8.5, perf_6m: 2.1, perf_1m: -0.5, underwriting_profit: 0.13, net_profit: 0.11, assets: 2.2, equity: 1.0, gwp_g_3y: 7.2, net_profit_g_3y: 9.1, assets_g_3y: 6.5, segments: [{ name: "Health", value: 40 }, { name: "Motor", value: 30 }, { name: "Property & Fire", value: 20 }, { name: "Life", value: 10 }], shareholders: [{ name: "Investment Corporation of Dubai", stake: 20.1 }, { name: "Al-Futtaim Group", stake: 15.0 }, { name: "Major General Khalil Ibrahim Al Mansouri", stake: 8.3 }, { name: "HSBC Bank Middle East", stake: 5.1 }, { name: "BlackRock, Inc.", stake: 1.9 }] },
+            { name: "Dubai Insurance Co. (DIC)", mkt_cap: 0.9, gwp: 0.8, pbv: 1.6, div_yield: 4.8, perf_3y: 45.6, perf_12m: 22.1, perf_6m: 12.3, perf_1m: 3.8, underwriting_profit: 0.10, net_profit: 0.09, assets: 1.5, equity: 0.55, gwp_g_3y: 11.5, net_profit_g_3y: 15.8, assets_g_3y: 9.9, segments: [{ name: "General Accident", value: 45 }, { name: "Motor", value: 25 }, { name: "Medical", value: 20 }, { name: "Marine & Cargo", value: 10 }], shareholders: [{ name: "Dubai Investments PJSC", stake: 15.2 }, { name: "Abdulla Hamad Al Futtaim", stake: 10.0 }, { name: "Al Ramz Corporation", stake: 7.5 }, { name: "Local Investment Groups", stake: 6.1 }, { name: "Retail Investors", stake: 4.2 }] },
+            { name: "SALAMA Islamic Arab Insurance", mkt_cap: 0.5, gwp: 0.75, pbv: 0.9, div_yield: 3.5, perf_3y: 15.4, perf_12m: 5.6, perf_6m: -1.8, perf_1m: -1.1, underwriting_profit: 0.06, net_profit: 0.05, assets: 1.1, equity: 0.55, gwp_g_3y: 6.8, net_profit_g_3y: 8.1, assets_g_3y: 5.2, segments: [{ name: "Family Takaful", value: 40 }, { name: "General Takaful (Motor)", value: 30 }, { name: "General Takaful (Other)", value: 20 }, { name: "Health Takaful", value: 10 }], shareholders: [{ name: "Saudi Economic and Development Company", stake: 20.0 }, { name: "Government of Dubai", stake: 8.5 }, { name: "Islamic Development Bank", stake: 6.3 }, { name: "Al Bogari Holding", stake: 5.1 }, { name: "Retail Shareholders", stake: 4.9 }] },
+            { name: "National General Insurance (NGI)", mkt_cap: 0.4, gwp: 0.5, pbv: 1.1, div_yield: 6.2, perf_3y: 12.1, perf_12m: 4.2, perf_6m: 1.5, perf_1m: 0.5, underwriting_profit: 0.05, net_profit: 0.04, assets: 0.9, equity: 0.35, gwp_g_3y: 5.5, net_profit_g_3y: 7.2, assets_g_3y: 4.8, segments: [{ name: "Motor", value: 50 }, { name: "Health", value: 25 }, { name: "Property", value: 15 }, { name: "Other", value: 10 }], shareholders: [{ name: "Emirates NBD Bank", stake: 45.3 }, { name: "Commercial Bank of Dubai", stake: 10.1 }, { name: "Dr. Abdulla Al Omran", stake: 5.0 }, { name: "Private Shareholders", stake: 4.1 }, { name: "Investment Groups", stake: 3.5 }] },
+            { name: "Al Ain Ahlia Insurance", mkt_cap: 0.35, gwp: 0.45, pbv: 1.0, div_yield: 5.5, perf_3y: 9.8, perf_12m: 3.1, perf_6m: 0.8, perf_1m: 0.1, underwriting_profit: 0.045, net_profit: 0.038, assets: 0.8, equity: 0.35, gwp_g_3y: 4.9, net_profit_g_3y: 6.5, assets_g_3y: 4.1, segments: [{ name: "Motor", value: 40 }, { name: "Property & Fire", value: 30 }, { name: "Health", value: 20 }, { name: "General Accident", value: 10 }], shareholders: [{ name: "Members of Abu Dhabi Ruling Family", stake: 35.0 }, { name: "Abu Dhabi Investment Company", stake: 15.2 }, { name: "Local Business Groups", stake: 10.1 }, { name: "High Net Worth Individuals", stake: 7.3 }, { name: "Retail Investors", stake: 5.1 }] }
+        ];
+
+        const investorPalette = ['#2E5A88', '#5490CC', '#8AB9E8', '#A98B60', '#C0D6EC', '#6D5B41', '#0A2342'];
+        
+        const wrapLabel = (label, maxWidth) => {
+            if (label.length <= maxWidth) { return label; }
+            const words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            for (const word of words) {
+                if ((currentLine + ' ' + word).trim().length > maxWidth) {
+                    lines.push(currentLine);
+                    currentLine = word;
+                } else {
+                    currentLine = (currentLine + ' ' + word).trim();
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        };
+        
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) { return label.join(' '); }
+            return label;
+        };
+        
+        Chart.register(ChartDataLabels);
+
+        const barChartDefaultOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { bottom: 30 } },
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { title: tooltipTitleCallback } },
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    offset: 4,
+                    color: '#4b5563',
+                    font: { weight: '600' },
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#333' }, grid: { color: '#e0e0e0' }, grace: '10%' },
+                x: { ticks: { color: '#333', autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 11 } }, grid: { display: false } }
+            }
+        };
+
+        const horizontalBarChartDefaultOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { title: tooltipTitleCallback } },
+                datalabels: { anchor: 'end', align: 'right', offset: 8, color: '#4b5563', font: { weight: '600' } }
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { color: '#333' }, grid: { color: '#e0e0e0' }, grace: '15%' },
+                y: { ticks: { color: '#333', autoSkip: false }, grid: { display: false } }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const createSortedChart = (canvasId, data, dataKey, label, options, unit = '') => {
+                const sortedData = [...data].sort((a, b) => b[dataKey] - a[dataKey]);
+                new Chart(document.getElementById(canvasId), {
+                    type: 'bar',
+                    data: {
+                        labels: sortedData.map(c => wrapLabel(c.name, 25)),
+                        datasets: [{ label: label, data: sortedData.map(c => c[dataKey]), backgroundColor: investorPalette }]
+                    },
+                    options: {
+                        ...options,
+                         plugins: { ...options.plugins, datalabels: { ...options.plugins.datalabels, formatter: (value) => value.toLocaleString() + unit } }
+                    }
+                });
+            };
+            
+            createSortedChart('marketCapChart', insuranceData, 'mkt_cap', 'Market Cap (USD Billions)', horizontalBarChartDefaultOptions, 'B');
+            createSortedChart('gwpChart', insuranceData, 'gwp', 'Gross Written Premium (USD Billions)', horizontalBarChartDefaultOptions, 'B');
+            createSortedChart('pbvChart', insuranceData, 'pbv', 'P/B Ratio', barChartDefaultOptions, 'x');
+            createSortedChart('divYieldChart', insuranceData, 'div_yield', 'Dividend Yield (%)', barChartDefaultOptions, '%');
+            createSortedChart('gwpGrowthChart', insuranceData, 'gwp_g_3y', 'GWP 3Y CAGR (%)', barChartDefaultOptions, '%');
+            createSortedChart('netProfitGrowthChart', insuranceData, 'net_profit_g_3y', 'Net Profit 3Y CAGR (%)', barChartDefaultOptions, '%');
+            createSortedChart('assetsGrowthChart', insuranceData, 'assets_g_3y', 'Assets 3Y CAGR (%)', barChartDefaultOptions, '%');
+
+            const profilesContainer = document.getElementById('company-profiles');
+            insuranceData.forEach((company, i) => {
+                const financialsHtml = `<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mt-4 p-3 bg-gray-50 rounded-md"> <span class="font-semibold text-gray-600">Market Cap:</span> <span class="text-right font-mono">${company.mkt_cap.toFixed(1)}B</span> <span class="font-semibold text-gray-600">GWP:</span> <span class="text-right font-mono">${company.gwp.toFixed(2)}B</span> <span class="font-semibold text-gray-600">P/B Ratio:</span> <span class="text-right font-mono">${company.pbv.toFixed(2)}x</span> <span class="font-semibold text-gray-600">Net Profit:</span> <span class="text-right font-mono">${company.net_profit.toFixed(2)}B</span> <span class="font-semibold text-gray-600">Total Assets:</span> <span class="text-right font-mono">${company.assets.toFixed(2)}B</span> <span class="font-semibold text-gray-600">Total Equity:</span> <span class="text-right font-mono">${company.equity.toFixed(2)}B</span> </div>`;
+                const performanceHtml = `<div class="space-y-2 text-sm">${[{label: '1M', value: company.perf_1m}, {label: '6M', value: company.perf_6m}, {label: '12M', value: company.perf_12m}, {label: '3Y', value: company.perf_3y}].map(p => `<div class="flex items-center"> <span class="w-12 font-medium">${p.label}</span> <div class="w-full bg-gray-200 rounded-full h-4 relative overflow-hidden"><div class="h-4 rounded-full ${p.value >= 0 ? 'bg-green-500' : 'bg-red-500'}" style="width: ${Math.min(Math.abs(p.value) * 1.5, 100)}%"></div></div> <span class="w-16 text-right font-semibold ${p.value >= 0 ? 'text-green-600' : 'text-red-600'}">${p.value.toFixed(1)}%</span> </div>`).join('')}</div>`;
+                const shareholdersHtml = `<ol class="list-decimal list-inside space-y-1 text-sm">${company.shareholders.map(s => `<li><span class="font-semibold">${s.name}</span>: ${s.stake}%</li>`).join('')}</ol>`;
+                const profileCard = `<div class="bg-white rounded-lg shadow-md p-6 flex flex-col"> <h3 class="text-xl font-bold text-[#0A2342] mb-2">${company.name}</h3> ${financialsHtml} <h4 class="font-semibold text-[#2E5A88] mt-4 mb-2">Business Segments</h4> <div class="profile-chart-container"> <canvas id="segmentChart-${i}"></canvas> </div> <h4 class="font-semibold text-[#2E5A88] mt-4 mb-2">Share Price Performance</h4> ${performanceHtml} <h4 class="font-semibold text-[#2E5A88] mt-6 mb-2">Top 5 Shareholders</h4> ${shareholdersHtml} </div>`;
+                profilesContainer.innerHTML += profileCard;
+            });
+            
+            insuranceData.forEach((company, i) => {
+                new Chart(document.getElementById(`segmentChart-${i}`), {
+                    type: 'doughnut',
+                    data: {
+                        labels: company.segments.map(s => s.name),
+                        datasets: [{ data: company.segments.map(s => s.value), backgroundColor: investorPalette, hoverOffset: 4 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                            tooltip: { callbacks: { title: tooltipTitleCallback } },
+                            datalabels: {
+                                 formatter: (value, ctx) => {
+                                     let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                     let percentage = (value*100 / sum).toFixed(0)+"%";
+                                     return percentage;
+                                 },
+                                 color: '#fff',
+                                 font: { weight: 'bold' }
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
